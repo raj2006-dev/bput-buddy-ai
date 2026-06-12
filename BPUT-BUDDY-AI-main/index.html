@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BPUT Buddy AI</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-layout" id="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div style="display:flex; align-items:center; gap:0.75rem;">
+                    <img src="bput_buddy_logo_dark.png" alt="Logo" class="sidebar-logo" id="sidebar-logo">
+                    <span class="sidebar-title">BPUT Buddy AI</span>
+                </div>
+                <button id="sidebar-close-btn" class="mobile-only" style="background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer;"><i class="ph ph-x"></i></button>
+            </div>
+            
+            <button class="new-chat-btn" id="new-chat-btn">
+                <i class="ph ph-plus"></i> New Chat
+            </button>
+
+            <!-- Suggestion Sidebar Sections -->
+            <div class="sidebar-scroll-area">
+                <div class="suggestion-sections sidebar-suggestions" id="suggestion-sections">
+                    <div class="suggestion-group">
+                        <h4>📚 Study Help</h4>
+                        <div class="chip-container" id="study-chips"></div>
+                    </div>
+                    <div class="suggestion-group">
+                        <h4>📊 Academic Tools</h4>
+                        <div class="chip-container" id="tools-chips"></div>
+                    </div>
+                    <div class="suggestion-group">
+                        <h4>📅 Rules & Info</h4>
+                        <div class="chip-container" id="rules-chips"></div>
+                    </div>
+                    <div class="suggestion-group">
+                        <h4>💼 Career</h4>
+                        <div class="chip-container" id="career-chips"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="chat-history">
+                <div class="history-item">Syllabus Viewer</div>
+                <div class="history-item">SGPA Calculation</div>
+                <div class="history-item">Attendance Tracker</div>
+                <div class="history-item">Exam Rules & Deadlines</div>
+            </div>
+            <div class="sidebar-footer">
+                <button id="project-info-btn" class="theme-btn" style="margin-bottom: 0.5rem;">
+                    <i class="ph ph-info"></i>
+                    <span class="theme-text">Project Info</span>
+                </button>
+                <button id="settings-btn" class="theme-btn" style="margin-bottom: 0.5rem;">
+                    <i class="ph ph-plugs-connected" id="settings-icon"></i>
+                    <span class="theme-text">Connect AI</span>
+                </button>
+                <button id="theme-toggle" class="theme-btn">
+                    <i class="ph ph-sun" id="theme-icon"></i>
+                    <span class="theme-text" id="theme-text">Light Mode</span>
+                </button>
+            </div>
+        </aside>
+        
+        <!-- Main Chat Area -->
+        <main class="main-chat">
+            <div style="background-color: var(--accent); color: white; text-align: center; padding: 0.35rem; font-size: 0.8rem; font-weight: 600; width: 100%; z-index: 10;">🚀 DEMO VERSION – Not an official BPUT service</div>
+            <header class="chat-header">
+                <div class="header-left">
+                    <button id="sidebar-toggle-btn" class="header-icon-btn" title="Toggle Sidebar"><i class="ph ph-list"></i></button>
+                    <div class="header-titles">
+                        <h1>BPUT Buddy AI <span id="ai-status-badge" style="font-size: 0.65rem; margin-left: 0.5rem;">🟡 Demo Mode</span></h1>
+                        <p>Academic Assistant • Demo version</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="action-btn" id="live-ai-demo-btn" title="Try Real AI" style="color: var(--accent); border-color: var(--accent); white-space: nowrap; width: auto; padding: 0 0.75rem; font-size: 0.85rem; font-weight: 600;">
+                        Try Real AI
+                    </button>
+                    <button class="action-btn" id="clear-chat-btn" title="Clear Chat">
+                        <i class="ph ph-trash"></i>
+                    </button>
+                    <button class="action-btn" id="header-notices-btn" title="Official Notices">
+                        <i class="ph ph-bell"></i>
+                    </button>
+                    <button class="action-btn" id="header-syllabus-btn" title="View Syllabus">
+                        <i class="ph ph-book-open"></i>
+                    </button>
+                    <button class="action-btn" id="header-attendance-btn" title="Attendance">
+                        <i class="ph ph-calendar-check"></i>
+                    </button>
+                    <button class="action-btn" id="header-sgpa-btn" title="SGPA Calculator">
+                        <i class="ph ph-calculator"></i>
+                    </button>
+                </div>
+            </header>
+            
+            <div class="messages-area" id="chat-messages">
+                <!-- Messages handled by JS -->
+            </div>
+            
+            <!-- Input Area -->
+            <div class="input-wrapper">
+                <form id="chat-form" class="chat-input-form">
+                    <input type="text" id="user-input" placeholder="Ask anything about BPUT..." autocomplete="off" required>
+                    <button type="submit" id="send-btn"><i class="ph-fill ph-paper-plane-right"></i></button>
+                </form>
+                <div class="footer-text" style="max-width: 90%;">⚠️ This is a student-built prototype. It does not collect personal data and responses may not always be 100% accurate.</div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Student Tools Modal -->
+    <div id="student-tools-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 600px; display: flex; flex-direction: column; max-height: 90vh;">
+            <div class="modal-header">
+                <h2>🎓 Student Tools</h2>
+                <button id="close-student-tools" class="close-btn"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+                <div class="warning-box" style="margin-top: 0; margin-bottom: 1rem; padding: 0.75rem; font-size: 0.85rem;">⚠️ This is a demo system. Data is not saved permanently.</div>
+                
+                <!-- Tabs Navigation -->
+                <div class="tools-tabs">
+                    <button class="tool-tab active" data-target="tab-syllabus"><i class="ph ph-book-open"></i> Syllabus</button>
+                    <button class="tool-tab" data-target="tab-my-subjects"><i class="ph ph-plus-circle"></i> My Subjects</button>
+                    <button class="tool-tab" data-target="tab-attendance"><i class="ph ph-calendar-check"></i> Attendance</button>
+                </div>
+
+                <!-- Shared Controls (Branch/Sem) -->
+                <div style="display: flex; gap: 0.75rem; margin-bottom: 1.5rem;">
+                    <select id="tools-branch-select" class="sgpa-input" style="flex:1;">
+                        <option value="cse">CSE (Computer Science)</option>
+                        <option value="ece">ECE (Electronics)</option>
+                        <option value="mech">Mechanical</option>
+                        <option value="civil">Civil</option>
+                        <option value="ee">Electrical</option>
+                    </select>
+                    <select id="tools-sem-select" class="sgpa-input" style="flex:1;">
+                        <option value="1">1st Semester</option>
+                        <option value="2">2nd Semester</option>
+                        <option value="3">3rd Semester</option>
+                        <option value="4">4th Semester</option>
+                        <option value="5">5th Semester</option>
+                        <option value="6">6th Semester</option>
+                        <option value="7">7th Semester</option>
+                        <option value="8">8th Semester</option>
+                    </select>
+                </div>
+
+                <div class="tab-contents-container" style="flex: 1; overflow-y: auto; padding-right: 5px;">
+                    <!-- SYLLABUS TAB -->
+                    <div id="tab-syllabus" class="tool-tab-content active">
+                        <div id="syllabus-content" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <!-- Syllabus cards rendered via JS -->
+                        </div>
+                        <button id="send-syllabus-to-chat" class="secondary-btn" style="margin-top: 1rem; border-style: solid; border-color: var(--accent); color: var(--accent);">
+                            <i class="ph ph-paper-plane-tilt"></i> Send Syllabus to Chat
+                        </button>
+                    </div>
+
+                    <!-- MY SUBJECTS TAB -->
+                    <div id="tab-my-subjects" class="tool-tab-content hidden">
+                        <form id="add-subject-form" style="display: flex; gap: 0.5rem; margin-bottom: 1rem; align-items: stretch; flex-wrap: wrap;">
+                            <input type="text" id="custom-subject-name" class="sgpa-input" placeholder="Subject Name" required style="flex: 2; min-width: 150px;">
+                            <select id="custom-subject-type" class="sgpa-input" style="flex: 1; min-width: 100px;">
+                                <option value="Theory">Theory</option>
+                                <option value="Lab">Lab</option>
+                                <option value="Project">Project</option>
+                            </select>
+                            <button type="submit" class="save-btn" style="flex: 1; padding: 0.5rem; min-width: 100px; margin: 0;">Add</button>
+                        </form>
+                        <div style="font-weight: 600; font-size: 0.95rem; color: var(--text-primary); margin-bottom: 0.75rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--border-color);">My Custom Subjects</div>
+                        <div id="custom-subjects-container" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <!-- Custom subjects rendered via JS -->
+                        </div>
+                    </div>
+
+                    <!-- ATTENDANCE TAB -->
+                    <div id="tab-attendance" class="tool-tab-content hidden">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 600; font-size: 0.95rem; color: var(--text-primary);">Tracker Status</span>
+                            <div class="sgpa-score" id="overall-attendance-score" style="font-size: 0.9rem;">
+                                Overall: <span style="font-size: 1.1rem;">--</span>%
+                            </div>
+                        </div>
+                        <div id="attendance-subjects-container" style="display: flex; flex-direction: column; gap: 0.75rem;">
+                            <!-- Attendance cards rendered via JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SGPA Calculator Modal -->
+    <div id="sgpa-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>🧮 SGPA Calculator</h2>
+                <button id="close-sgpa" class="close-btn"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">Enter your theory and lab subjects with expected grades.</p>
+                <div class="sgpa-rows" id="sgpa-rows"></div>
+                <button id="add-subject-btn" class="secondary-btn" style="margin-bottom: 0.5rem;">+ Add Theory Subject</button>
+                
+                <div class="sgpa-rows" id="lab-rows" style="margin-top: 0.5rem;"></div>
+                <button id="add-lab-btn" class="secondary-btn">+ Add Lab Subject</button>
+                
+                <div class="attendance-result-area" style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+                    <button id="calculate-btn" class="save-btn">Calculate SGPA</button>
+                    <div class="sgpa-score hidden" id="sgpa-score" style="margin-top:1rem;">
+                        Your SGPA is: <span>--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notices Modal -->
+    <div id="notices-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>📢 BPUT Official Notices</h2>
+                <button id="close-notices" class="close-btn"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body" style="max-height: 400px; overflow-y: auto; padding-top: 0;">
+                <div class="notice-item">
+                    <div class="notice-date">March 20, 2026</div>
+                    <a href="#" class="notice-title">Revised Schedule for ODD Semester Examinations 2025-26</a>
+                </div>
+                <div class="notice-item">
+                    <div class="notice-date">March 15, 2026</div>
+                    <a href="#" class="notice-title">Notice regarding Registration for Even Semester</a>
+                </div>
+                <div class="notice-item">
+                    <div class="notice-date">March 10, 2026</div>
+                    <a href="#" class="notice-title">Publication of Results for B.Tech 7th Semester</a>
+                </div>
+                <div class="notice-item">
+                    <div class="notice-date">March 05, 2026</div>
+                    <a href="#" class="notice-title">Holiday notice for Maha Shivaratri</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>⚙️ Connect AI</h2>
+                <button id="close-settings" class="close-btn"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:1rem;">Enter your Google Gemini API Key to enable real AI responses. Without this, the app will use demo responses.</p>
+                <div style="display:flex; flex-direction:column; gap:0.5rem; margin-bottom: 1.5rem;">
+                    <label for="api-key-input" style="font-size: 0.9rem; font-weight: 500;">Gemini API Key</label>
+                    <input type="password" id="api-key-input" class="sgpa-input" placeholder="AIzaSy...">
+                    
+                    <label for="model-input" style="font-size: 0.9rem; font-weight: 500; margin-top: 0.5rem;">Model Name</label>
+                    <input type="text" id="model-input" class="sgpa-input" placeholder="gemini-flash-latest" value="gemini-flash-latest">
+                </div>
+                <button id="save-settings-btn" class="save-btn">Save Settings</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Onboarding Modal -->
+    <div id="onboarding-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 400px; text-align: center;">
+            <div class="modal-header" style="justify-content: center; border-bottom: none;">
+                <h2>👋 Welcome to BPUT Buddy AI</h2>
+            </div>
+            <div class="modal-body">
+                <p style="font-size:0.9rem; color:var(--text-secondary); margin-bottom:1.5rem;">To personalize your experience, please tell us your branch and semester.</p>
+                <div style="display:flex; flex-direction:column; gap:1rem; margin-bottom: 1.5rem;">
+                    <select id="onboarding-branch" class="sgpa-input">
+                        <option value="" disabled selected>Select Branch</option>
+                        <option value="CSE">CSE (Computer Science)</option>
+                        <option value="ECE">ECE (Electronics)</option>
+                        <option value="EE">EE (Electrical)</option>
+                        <option value="MECH">Mechanical</option>
+                        <option value="CIVIL">Civil</option>
+                    </select>
+                    <select id="onboarding-sem" class="sgpa-input">
+                        <option value="" disabled selected>Select Semester</option>
+                        <option value="1">1st Semester</option>
+                        <option value="2">2nd Semester</option>
+                        <option value="3">3rd Semester</option>
+                        <option value="4">4th Semester</option>
+                        <option value="5">5th Semester</option>
+                        <option value="6">6th Semester</option>
+                        <option value="7">7th Semester</option>
+                        <option value="8">8th Semester</option>
+                    </select>
+                </div>
+                <button id="save-onboarding-btn" class="save-btn">Get Started</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Info Modal -->
+    <div id="project-info-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>ℹ️ Project Info</h2>
+                <button id="close-project-info" class="close-btn"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body">
+                <h3 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-primary);">Current Limitations</h3>
+                <ul style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1.5rem; padding-left: 1.2rem; line-height: 1.5;">
+                    <li>No live university API</li>
+                    <li>Static syllabus data</li>
+                    <li>Offline-first architecture (Demo mode fallback)</li>
+                </ul>
+                <h3 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--text-primary);">Future Scope</h3>
+                <ul style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 1rem; padding-left: 1.2rem; line-height: 1.5;">
+                    <li>Cloud backend integration</li>
+                    <li>Real-time official notices fetching</li>
+                    <li>Personalized student dashboards</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
